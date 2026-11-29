@@ -361,7 +361,20 @@ function createExitHarness(config, wait) {
 module.exports = tape;
 
 // @ts-ignore TODO FIXME TS2551: attw errors without this line
-module.exports.createHarness = createHarness;
+module.exports.createHarness = function (conf) {
+	var harness = createHarness(conf);
+	var results = harness._results;
+	results.once('_push', function () {
+		var nextTick = typeof setImmediate === 'function' ? setImmediate : process.nextTick;
+		nextTick(function () {
+			// Give callers the first tick to attach their own stream.
+			if (!results._isRunning && !results.closed) {
+				harness.createStream().pipe(/** @type {NodeJS.WritableStream} */ (createDefaultStream()));
+			}
+		});
+	});
+	return harness;
+};
 // @ts-ignore TODO FIXME TS2339: attw errors without this line
 module.exports.Test = Test;
 // @ts-ignore TODO FIXME TS2339: attw errors without this line
