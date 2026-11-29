@@ -19,6 +19,10 @@ var canExit = typeof process !== 'undefined'
 	&& process
 	&& typeof process.exit === 'function';
 
+var nextTick = typeof setImmediate === 'undefined'
+	? process.nextTick
+	: setImmediate;
+
 /**
  * @import Tape, {
  * 	createHarness as CreateHarness,
@@ -32,8 +36,13 @@ var canExit = typeof process !== 'undefined'
 
 /** @import { Result } from './lib/results' */
 
+// set by `tape.wait()`, until `tape.run()`
+var wait = false;
+// starts the explicit harnesses that became ready to run while waiting
+/** @type {(() => void)[]} */
+var waiting = [];
+
 var tape = (function () {
-	var wait = false;
 	/** @type {undefined | Harness} */
 	var harness;
 
@@ -59,8 +68,15 @@ var tape = (function () {
 
 	lazyLoad.run = function () {
 		var run = getHarness().run;
+		wait = false;
 
 		if (run) { run(); }
+
+		var starts = waiting;
+		waiting = [];
+		for (var i = 0; i < starts.length; i++) {
+			nextTick(starts[i]);
+		}
 	};
 
 	lazyLoad.only = function () {
@@ -99,7 +115,7 @@ var tape = (function () {
 }());
 
 /** @type {typeof CreateHarness} */
-function createHarness(conf_) {
+function createSilentHarness(conf_) {
 	var results = new Results({ todoIsOK: !!(process.env.TODO_IS_OK === '1') });
 	if (!conf_ || conf_.autoclose !== false) {
 		results.once('done', function () { results.close(); });
@@ -169,17 +185,16 @@ function createHarness(conf_) {
 	return test;
 }
 
-/** @type {(conf: Omit<HarnessConfig, 'autoclose'>, wait?: boolean) => Harness} */
-function createExitHarness(config, wait) {
-	var noOnly = config.noOnly;
+// harnesses that set the exit code, and have not finished exiting yet; the last one to finish exits the process
+var exiting = 0;
+var exitCode = 0;
+
+/** @type {(harness: Harness, config: Omit<HarnessConfig, 'autoclose' | 'noOnly'>, shouldWait?: boolean) => Harness} */
+function runHarness(harness, config, shouldWait) {
 	var objectMode = config.objectMode;
 	var cStream = config.stream;
 	var exit = config.exit;
 
-	var harness = createHarness({
-		autoclose: !canEmitExit,
-		noOnly: defined(noOnly, defined(process.env.NODE_TAPE_NO_ONLY_TEST, false))
-	});
 	var running = false;
 	var ended = false;
 
@@ -195,7 +210,7 @@ function createExitHarness(config, wait) {
 		stream.on('end', function () { ended = true; });
 	}
 
-	if (wait) {
+	if (shouldWait) {
 		harness.run = run;
 	} else {
 		run();
@@ -235,9 +250,15 @@ function createExitHarness(config, wait) {
 			track(st, ancestors.concat(t));
 		});
 	}
-	harness._results.on('_push', /** @param {Test} t */ function (t) {
+	/** @param {Test} t */
+	function trackTopLevel(t) {
 		track(t, []);
-	});
+	}
+	// an explicit harness already has tests by the time it runs
+	for (var j = 0; j < harness._tests.length; j++) {
+		trackTopLevel(harness._tests[j]);
+	}
+	harness._results.on('_push', trackTopLevel);
 
 	// node emits `beforeExit` when the event loop is empty. other `beforeExit` listeners (user code, a library, or the test
 	// itself) may still do or schedule work that finishes the running test. so, once every listener has run, if they scheduled
@@ -310,6 +331,7 @@ function createExitHarness(config, wait) {
 		process.nextTick(checkForStall);
 	});
 
+	exiting += 1;
 	process.on('exit', /** @param {number | undefined} code */ function (code) {
 		// let the process exit cleanly.
 		if (typeof code === 'number' && code !== 0) {
@@ -330,8 +352,49 @@ function createExitHarness(config, wait) {
 			harness.close();
 		}
 
+		exitCode = exitCode || harness._exitCode;
+		exiting -= 1;
+		if (exiting > 0) { return; }
+
 		process.removeAllListeners('exit'); // necessary for node v0.6
-		process.exit(code || harness._exitCode); // eslint-disable-line no-process-exit
+		process.exit(code || exitCode); // eslint-disable-line no-process-exit
+	});
+
+	return harness;
+}
+
+/** @type {(config: Omit<HarnessConfig, 'autoclose'>, shouldWait?: boolean) => Harness} */
+function createExitHarness(config, shouldWait) {
+	var harness = createSilentHarness({
+		autoclose: !canEmitExit,
+		noOnly: defined(config.noOnly, defined(process.env.NODE_TAPE_NO_ONLY_TEST, false))
+	});
+	return runHarness(harness, config, shouldWait);
+}
+
+/** @type {typeof CreateHarness} */
+function createHarness(conf_) {
+	var harness = createSilentHarness(conf_);
+	var results = harness._results;
+	var config = {
+		exit: conf_ && conf_.exit,
+		objectMode: conf_ && conf_.objectMode,
+		// created now, so that replacing `console.log` later does not swallow the TAP output
+		stream: (conf_ && conf_.stream) || createDefaultStream()
+	};
+
+	function start() {
+		// the caller attached their own stream, or closed the harness
+		if (results._isRunning || results.closed) { return; }
+		if (wait) {
+			waiting[waiting.length] = start;
+			return;
+		}
+		runHarness(harness, config);
+	}
+	results.once('_push', function () {
+		// callers have the first tick to attach their own stream; without `setImmediate`, theirs may be queued after this one
+		nextTick(function () { nextTick(start); });
 	});
 
 	return harness;

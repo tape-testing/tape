@@ -513,11 +513,20 @@ test('is this the answer?', (t) => {
 });
 ```
 
-## var htest = test.createHarness()
+## var htest = test.createHarness([opts])
 
 Create a new test harness instance, which is a function like `test()`, but with a new pending stack and test state. Like `test`, it has `.skip()`, `.only()`, `.onFinish()`, `.onFailure()`, and `.createStream()` methods.
 
 By default the TAP output goes to `console.log()`. You can pipe the output to someplace else if you `htest.createStream().pipe()` to a destination stream on the first tick.
+
+If you do not create a stream on the first tick, the harness runs by itself once it has a test: after `test.run()`, if `test.wait()` was called. Then, as with `test()`, a failing test, or one that never ends, makes the process exit with a nonzero code. If you do create your own stream, the harness does not affect the exit code.
+
+Available `opts`:
+- `stream`: a stream to write to, instead of `console.log()`, when you do not create your own.
+- `objectMode`: when `true`, write objects instead of TAP text, as with [`test.createStream()`](#var-stream--testcreatestreamopts).
+- `exit`: set to `false` to leave the exit code alone. Tests that never end are then not reported.
+- `autoclose`: set to `false` to leave the results open once the tests are done.
+- `noOnly`: set to `true` to make `htest.only()` throw.
 
 ## test.only([name], [opts], cb)
 

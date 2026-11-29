@@ -48,6 +48,7 @@ tap.test('tape only test', function (tt) {
 
 tap.test('created harness with no conf', function (tt) {
 	var harness = tape.createHarness();
+	harness.createStream().resume();
 
 	tt.doesNotThrow(function () { harness.only({ skip: true }); }, 'harness.only does not throw with omitted harness conf arg');
 
