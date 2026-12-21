@@ -9,7 +9,7 @@ var satisfies = require('semver').satisfies;
 var stripFullStack = require('./common').stripFullStack;
 
 // node added the `beforeExit` event in v0.11.12; before that, a test that never ends still blocks the tests after it
-var noBeforeExit = !satisfies(process.version, '>= 0.11.12') && 'node < 0.11.12 has no `beforeExit` event';
+var noBeforeExit = !satisfies(process.version, '>= 0.11.12', { includePrerelease: true }) && 'node < 0.11.12 has no `beforeExit` event';
 
 var noPendingWorkInfo = noBeforeExit || (
 	typeof /** @type {{ getActiveResourcesInfo?: unknown }} */ (process).getActiveResourcesInfo !== 'function'
