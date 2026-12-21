@@ -1,0 +1,58 @@
+name: 'Tests: node.js alphas'
+
+on: [pull_request, push]
+
+permissions:
+  contents: read
+
+env:
+  NVM_ONLY: alpha
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    cache-mode: none
+    outputs:
+      alphas: ${{ steps.matrix.outputs.requireds }}
+    steps:
+      - uses: ljharb/actions/node/matrix@main
+        id: matrix
+        with:
+          versionsAsRoot: true
+          type: minors
+          requireds: '*'
+
+  tests:
+    needs: [matrix]
+    if: ${{ needs.matrix.outputs.alphas != '[]' }}
+    name: 'alpha - ${{ matrix.node-version }}'
+    runs-on: ubuntu-latest
+    cache-mode: none
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ${{ fromJson(needs.matrix.outputs.alphas) }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          show-progress: false
+      - uses: ljharb/actions/node/install@main
+        name: 'nvm install ${{ matrix.node-version }} && npm install'
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm run tests-only
+
+  node:
+    name: 'node alphas'
+    needs: [matrix, tests]
+    if: ${{ ! cancelled() }}
+    runs-on: ubuntu-latest
+    cache-mode: none
+    steps:
+      - name: fail if previous jobs failed
+        if: ${{ contains(needs.*.result, 'failure') }}
+        run: exit 1
+      - run: true
