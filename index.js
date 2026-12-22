@@ -7,6 +7,7 @@ var through = require('@ljharb/through');
 var createDefaultStream = require('./lib/default_stream');
 var Test = require('./lib/test');
 var Results = require('./lib/results');
+var countPendingWork = require('./lib/pending_work');
 
 var $indexOf = callBound('Array.prototype.indexOf');
 
@@ -17,27 +18,6 @@ var canEmitExit = typeof process !== 'undefined'
 var canExit = typeof process !== 'undefined'
 	&& process
 	&& typeof process.exit === 'function';
-
-/** @typedef {{ getActiveResourcesInfo?: () => string[] }} ResourcesProcess */
-var $getResources = canEmitExit
-	? /** @type {ResourcesProcess} */ (process).getActiveResourcesInfo
-	: undefined;
-
-// timers, immediates, sockets, fs requests, etc, that keep the event loop alive, ignoring writes, which tape's own output makes.
-// node < 16.14 can not tell us, so there, work scheduled by `beforeExit` listeners is only noticed once it asserts or ends the test
-function countPendingWork() {
-	if (typeof $getResources !== 'function') {
-		return 0;
-	}
-	var resources = $getResources();
-	var count = 0;
-	for (var i = 0; i < resources.length; i++) {
-		if (resources[i] !== 'WriteWrap' && resources[i] !== 'ShutdownWrap') {
-			count += 1;
-		}
-	}
-	return count;
-}
 
 /**
  * @import Tape, {
