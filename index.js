@@ -345,7 +345,10 @@ function createExitHarness(config, wait) {
 				}
 			}
 		}
-		harness.close();
+		// it may be closed already, eg by a call to `harness.close()`
+		if (!harness._results.closed) {
+			harness.close();
+		}
 
 		process.removeAllListeners('exit'); // necessary for node v0.6
 		process.exit(code || harness._exitCode); // eslint-disable-line no-process-exit

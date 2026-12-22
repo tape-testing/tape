@@ -886,3 +886,30 @@ tap.test('a subtest that throws does not stop its parent from running its other 
 		t.notEqual(code, 0);
 	});
 });
+
+tap.test('a harness that was already closed does not crash on exit', function (t) {
+	t.plan(3);
+
+	var ps = spawn(process.execPath, [path.join(__dirname, '/exit/closed.js')]);
+	ps.stdout.pipe(concat({ encoding: 'string' }, function (rows) {
+		t.same(rows.split('\n'), [
+			'TAP version 13',
+			'# closes the harness itself',
+			'ok 1 ran',
+			'',
+			'1..1',
+			'# tests 1',
+			'# pass  1',
+			'',
+			'# ok',
+			'',
+			''
+		]);
+	}));
+	ps.stderr.pipe(concat({ encoding: 'string' }, function (stderr) {
+		t.equal(String(stderr), '');
+	}));
+	ps.on('exit', /** @param {number} code */ function (code) {
+		t.equal(code, 0);
+	});
+});
