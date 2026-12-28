@@ -36,11 +36,16 @@ function neverEnds(t) {
 
 /** @param {import('../lib/test')} t */
 function endsLate(t) {
-	neverEnds(t);
-	setTimeout(function () {
-		t.pass('first');
-		t.end();
-	}, 50);
+	t.teardown(function () { t.comment('teardown'); });
+	t.test('subtest', function (st) {
+		// started here, so that it can not fire before a slow machine starts this subtest
+		setTimeout(function () {
+			t.pass('first');
+			t.end();
+		}, 50);
+		st.pass('subtest');
+		st.end();
+	});
 }
 
 var waited = [

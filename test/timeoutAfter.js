@@ -315,7 +315,7 @@ tap.test('timeoutAfter with Promises', { skip: typeof Promise === 'undefined' },
 			return /** @type {Promise<void>} */ (new Promise(function (resolve) {
 				setTimeout(function () {
 					resolve();
-				}, 10);
+				}, 200);
 			}));
 		});
 
@@ -326,7 +326,7 @@ tap.test('timeoutAfter with Promises', { skip: typeof Promise === 'undefined' },
 			return /** @type {Promise<void>} */ (new Promise(function (reject) {
 				setTimeout(function () {
 					reject();
-				}, 10);
+				}, 200);
 			}));
 		});
 	});
