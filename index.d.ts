@@ -74,6 +74,7 @@ declare namespace tape {
         only: typeof only;
         skip: typeof Test.skip;
         _exitCode: number;
+        _queuedSubtests: { parent: Test; subtest: Test }[];
         _results: Results;
         _tests: Test[];
         close: () => void;

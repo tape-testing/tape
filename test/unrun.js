@@ -134,3 +134,71 @@ tap.test('an explicit harness with its own stream does not stop other `exit` lis
 		tt.end();
 	});
 });
+
+/** @type {(name: string, parent?: string) => string} */
+function neverRan(name, parent) {
+	return 'subtest never ran, since its parent had already ended (' + (parent || 'parent') + '): ' + name;
+}
+
+/** @type {(stdout: string) => string[] | null} */
+function results(stdout) {
+	return stdout.match(/^(?:not )?ok \d.*$/gm);
+}
+
+tap.test('a subtest that never ran, since its parent had already ended, fails the process', function (tt) {
+	tt.plan(12);
+
+	run(['subtests.js', 'ended'], function (code, stdout, stderr) {
+		tt.equal(code, 1);
+		tt.same(results(stdout), ['ok 1 early', 'not ok 2 ' + neverRan('late')]);
+		tt.equal(stderr, '');
+	});
+
+	run(['subtests.js', 'implicit'], function (code, stdout, stderr) {
+		tt.equal(code, 1);
+		tt.same(results(stdout), ['ok 1 early', 'not ok 2 ' + neverRan('late')]);
+		tt.equal(stderr, '');
+	});
+
+	run(['subtests.js', 'nested'], function (code, stdout, stderr) {
+		tt.equal(code, 1);
+		tt.same(results(stdout), ['ok 1 early', 'not ok 2 ' + neverRan('late')]);
+		tt.equal(stderr, '');
+	});
+
+	run(['subtests.js', 'plan'], function (code, stdout, stderr) {
+		tt.equal(code, 1);
+		tt.same(results(stdout), ['ok 1 early', 'not ok 2 ' + neverRan('late'), 'not ok 3 ' + neverRan('later')]);
+		tt.equal(stderr, '');
+	});
+});
+
+tap.test('a subtest that never ran is reported on stderr, when the output has already ended', function (tt) {
+	run(['subtests.js', 'explicit'], function (code, stdout, stderr) {
+		tt.equal(code, 1);
+		tt.same(results(stdout), ['ok 1 early']);
+		tt.equal(stderr, neverRan('late') + '\n');
+
+		tt.end();
+	});
+});
+
+tap.test('a late subtest that a later `.end()` call runs is not reported', function (tt) {
+	run(['subtests.js', 'run-by-end'], function (code, stdout, stderr) {
+		tt.equal(code, 0);
+		tt.same(results(stdout), ['ok 1 early', 'ok 2 late']);
+		tt.equal(stderr, '');
+
+		tt.end();
+	});
+});
+
+tap.test('a late subtest that never ran does not fail the process, when it is skipped or todo', function (tt) {
+	run(['subtests.js', 'skip-and-todo'], function (code, stdout, stderr) {
+		tt.equal(code, 0);
+		tt.same(results(stdout), ['ok 1 early', 'not ok 2 ' + neverRan('unfinished') + ' # TODO']);
+		tt.equal(stderr, '');
+
+		tt.end();
+	});
+});

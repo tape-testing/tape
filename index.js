@@ -10,6 +10,7 @@ var Results = require('./lib/results');
 var countPendingWork = require('./lib/pending_work');
 var reportUnrun = require('./lib/report_unrun');
 var exits = require('./lib/exits');
+var unrunSubtests = require('./lib/unrun_subtests');
 
 var $indexOf = callBound('Array.prototype.indexOf');
 
@@ -135,6 +136,7 @@ function createSilentHarness(conf_) {
 
 		(function inspectCode(st) {
 			st.on('test', /** @param {Test} st_ */ function sub(st_) {
+				unrunSubtests.track(test._queuedSubtests, st, st_);
 				inspectCode(st_);
 			});
 			st.on('result', /** @param {Result} r */ function (r) {
@@ -153,6 +155,7 @@ function createSilentHarness(conf_) {
 	};
 
 	/** @type {Test[]} */ test._tests = [];
+	/** @type {{ parent: Test, subtest: Test }[]} */ test._queuedSubtests = [];
 
 	/** @type {CreateStream} */
 	test.createStream = function (opts) {
@@ -350,6 +353,7 @@ function runHarness(harness, config, shouldWait) {
 		)) {
 			harness._exitCode = 1;
 		}
+		harness._exitCode = unrunSubtests.report(harness._queuedSubtests, ended) ? 1 : harness._exitCode;
 		// it may be closed already, eg by a call to `harness.close()`
 		if (!harness._results.closed) {
 			harness.close();

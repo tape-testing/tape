@@ -443,6 +443,9 @@ If `t`'s callback returns a Promise, and `t` has no plan and does not call `t.en
 Otherwise, if `t` has no plan, it ends once its subtests have finished, even if it was going to call `t.end()` later.
 Set the `implicitEnd` option of `t` to `false` to make it wait for that call: `cb(st)` may still fire before it, but `t` ends once `t.end()` was called, and all of its subtests have finished.
 
+Add subtests before `t` ends.
+One that is added later may never run; if so, `t` fails when the process exits.
+
 You may pass the same options that [`test()`](#testname-opts-cb) accepts.
 
 ## t.comment(message)
