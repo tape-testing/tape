@@ -538,6 +538,8 @@ Check out how the usage of [the --no-only flag](#--no-only) could help ensure th
 
 Defer running tests until `test.run()` is called, so that tests can be defined asynchronously, e.g. from test files that are loaded with `import()`, or from `<script>` tags in a browser. Call it before defining any tests, and before `test.createStream()`.
 
+Without it, a test that is added after all the others have finished never runs. That makes the process exit with a nonzero code.
+
 ## test.run()
 
 Start running the tests, after `test.wait()` was called.

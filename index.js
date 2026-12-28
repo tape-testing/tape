@@ -8,6 +8,7 @@ var createDefaultStream = require('./lib/default_stream');
 var Test = require('./lib/test');
 var Results = require('./lib/results');
 var countPendingWork = require('./lib/pending_work');
+var reportUnrun = require('./lib/report_unrun');
 
 var $indexOf = callBound('Array.prototype.indexOf');
 
@@ -346,6 +347,8 @@ function runHarness(harness, config, shouldWait) {
 					t._exit();
 				}
 			}
+		} else if (reportUnrun(harness._results)) {
+			harness._exitCode = 1;
 		}
 		// it may be closed already, eg by a call to `harness.close()`
 		if (!harness._results.closed) {
