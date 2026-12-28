@@ -41,6 +41,7 @@ declare namespace tape {
         skip?: boolean | string | undefined;
         timeout?: number | undefined;
         ignoreSyncTimeout?: boolean;
+        implicitEnd?: boolean | undefined;
         todo?: boolean | string | undefined;
     };
 
