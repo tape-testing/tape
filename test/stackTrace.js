@@ -352,7 +352,6 @@ tap.test('CJS vs ESM: `at`', function (tt) {
 		ps.stderr.pipe(process.stderr);
 		ps.on('exit', /** @param {number} code */ function (code) {
 			ttt.notEqual(code, 0);
-			ttt.end();
 		});
 	});
 
@@ -394,7 +393,6 @@ tap.test('CJS vs ESM: `at`', function (tt) {
 			ps.stderr.pipe(process.stderr);
 			ps.on('exit', /** @param {number} code */ function (code) {
 				ttt.equal(code, 1);
-				ttt.end();
 			});
 		});
 	});

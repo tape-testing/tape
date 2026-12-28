@@ -121,21 +121,32 @@ module.exports.runProgram = function (folderName, fileName, cb) {
 		stderr: null,
 		exitCode: 0
 	};
+	// the process can exit before its output has been read
+	var pending = 3;
+	function done() {
+		pending -= 1;
+		if (pending === 0) {
+			// @ts-expect-error i can't make the declared type `satisfies`
+			cb(result);
+		}
+	}
+
 	var ps = spawn(process.execPath, [
 		path.join(__dirname, folderName, fileName)
 	]);
 
 	ps.stdout.pipe(concat({ encoding: 'string' }, function (stdoutRows) {
 		result.stdout = stdoutRows;
+		done();
 	}));
 	ps.stderr.pipe(concat({ encoding: 'string' }, function (stderrRows) {
 		result.stderr = stderrRows;
+		done();
 	}));
 
 	ps.on('exit', function (code) {
 		result.exitCode = code;
-		// @ts-expect-error i can't make the declared type `satisfies`
-		cb(result);
+		done();
 	});
 };
 

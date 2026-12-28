@@ -17,6 +17,8 @@ function tape(args, options) {
 tap.test('importing mjs files', function (t) {
 	hasDynamicImport().then(function (hasSupport) {
 		if (hasSupport) {
+			t.plan(2);
+
 			var ps = tape('import/mjs-*.mjs');
 			ps.stdout.pipe(concat({ encoding: 'string' }, function (rows) {
 				t.same(rows, [
@@ -48,7 +50,6 @@ tap.test('importing mjs files', function (t) {
 			ps.stderr.pipe(process.stderr);
 			ps.on('exit', /** @param {number} code */ function (code) {
 				t.equal(code, 0);
-				t.end();
 			});
 		} else {
 			t.pass('does not support dynamic import');
@@ -60,6 +61,8 @@ tap.test('importing mjs files', function (t) {
 tap.test('importing type: "module" files', function (t) {
 	hasDynamicImport().then(function (hasSupport) {
 		if (hasSupport) {
+			t.plan(2);
+
 			var ps = tape('import/package_type/*.js');
 			ps.stdout.pipe(concat({ encoding: 'string' }, function (rows) {
 				t.same(rows, [
@@ -81,7 +84,6 @@ tap.test('importing type: "module" files', function (t) {
 			ps.stderr.pipe(process.stderr);
 			ps.on('exit', /** @param {number} code */ function (code) {
 				t.equal(code, 0);
-				t.end();
 			});
 		} else {
 			t.pass('does not support dynamic import');
