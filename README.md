@@ -211,6 +211,23 @@ tape --no-only **/*.js
 
 Alternatively, the environment variable `NODE_TAPE_NO_ONLY_TEST` can be set to `true` to achieve the same behavior; the command-line flag takes precedence.
 
+## --filter
+
+Only run the tests whose name contains the given string; every other test is skipped.
+
+```sh
+tape --filter=@smoke 'test/**/*.js'
+```
+
+The match is case-sensitive, and only considers the names of top-level tests: a test that matches runs all of its subtests, and one that does not match runs none of them.
+Test files are still loaded, so any code outside of a test still runs.
+
+If the filter skips tests, and no test that matches it is reached, the process fails, so that a typo does not go unnoticed.
+A matching test that is itself skipped, eg with `test.skip`, counts as a match.
+
+Alternatively, the environment variable `NODE_TAPE_FILTER` can be set to the string, which also works when running a test file directly with `node`; the command-line flag takes precedence.
+Any `tape` tests in child processes that your tests spawn, or in other harnesses that they create, are filtered too; for child processes, remove this variable from their environment to avoid that.
+
 # methods
 
 The assertion methods in `tape` are heavily influenced or copied from the methods in [node-tap](https://github.com/isaacs/node-tap).

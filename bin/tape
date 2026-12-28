@@ -8,7 +8,7 @@ var objectKeys = require('object-keys');
 
 var opts = parseOpts(process.argv.slice(2), {
 	alias: { r: 'require', i: 'ignore' },
-	string: ['require', 'import', 'ignore', 'ignore-pattern'],
+	string: ['require', 'import', 'ignore', 'ignore-pattern', 'filter'],
 	boolean: ['only', 'strict'],
 	default: { r: [], import: [], i: null, 'ignore-pattern': null, only: null, strict: false }
 });
@@ -19,6 +19,15 @@ if (typeof opts['import'] === 'string') {
 
 if (typeof opts.only === 'boolean') {
 	process.env.NODE_TAPE_NO_ONLY_TEST = !opts.only;
+}
+
+if (typeof opts.filter !== 'undefined') {
+	// without a value, every test would run, including those the filter was meant to keep from running
+	if (typeof opts.filter !== 'string' || !opts.filter) {
+		console.error('`--filter` requires a non-empty string, and can only be passed once');
+		process.exit(2);
+	}
+	process.env.NODE_TAPE_FILTER = opts.filter;
 }
 
 var cwd = process.cwd();
