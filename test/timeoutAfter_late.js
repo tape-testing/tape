@@ -117,3 +117,54 @@ tap.test('a late assertion from a timed-out test with a plan does not also repor
 		t.end();
 	});
 });
+
+/** @type {(tt: { same: (a: unknown, b: unknown) => void, end: () => void }, cb: import('../lib/test').TestCase, expected: string[]) => void} */
+function checkOrder(tt, cb, expected) {
+	var test = tape.createHarness();
+
+	test.createStream().pipe(concat({ encoding: 'string' }, function (rows) {
+		tt.same(String(rows).match(/^(?:(?:not )?ok \d|# (?!tests|pass|fail)).*$/gm), expected);
+		tt.end();
+	}));
+
+	test('times out', { timeout: 50 }, cb);
+
+	test('next test', function (t) {
+		t.pass('own assertion');
+		t.end();
+	});
+}
+
+tap.test('a timeout ends a test that already called `.end()`, when its subtest never ends', function (tt) {
+	checkOrder(tt, function (t) {
+		t.teardown(function () { t.comment('teardown'); });
+		t.test('never ends', function () {});
+		t.end();
+	}, [
+		'# times out',
+		'# never ends',
+		'not ok 1 times out timed out after 50ms',
+		'# teardown',
+		'# next test',
+		'ok 2 own assertion'
+	]);
+});
+
+tap.test('a timeout still runs the other subtests of a test that already called `.end()`', function (tt) {
+	checkOrder(tt, function (t) {
+		t.test('never ends', function () {});
+		t.test('sibling', function (st) {
+			st.pass('sibling');
+			st.end();
+		});
+		t.end();
+	}, [
+		'# times out',
+		'# never ends',
+		'not ok 1 times out timed out after 50ms',
+		'# sibling',
+		'ok 2 sibling',
+		'# next test',
+		'ok 3 own assertion'
+	]);
+});
