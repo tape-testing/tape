@@ -227,7 +227,7 @@ Tests execute serially.
 
 Available `opts` options are:
 - opts.skip = true/false. See test.skip.
-- opts.timeout = 500. Set a timeout for the test, after which it will fail. See test.timeoutAfter.
+- opts.timeout = 500. Set a timeout for the test, after which it will fail. See test.timeoutAfter. Set the environment variable `NODE_TAPE_TIMEOUT` to a number of milliseconds to change the default (no timeout) for all top-level tests; a locally-set value, or a call to `t.timeoutAfter()`, will take precedence, and `0` means no timeout. The timeout of a test includes its subtests, so they only get this default if they start after it timed out.
 - opts.ignoreSyncTimeout = true/false. Defaults to `true` (unless the `NODE_TAPE_STRICT_TIMEOUT` environment variable is set to a non-empty value). When `false`, a test that blocks the event loop past its timeout is failed once it ends, rather than being allowed to pass. See test.timeoutAfter.
 - opts.implicitEnd = true/false. Defaults to `true`. When `true`, a test that has subtests, but has no plan and does not return a Promise, ends once its subtests do, even if it has not called `t.end()` yet. When `false`, it must call `t.end()`, or return a Promise, like any other test. Setting the environment variable `NODE_TAPE_IMPLICIT_END` to `false` or `0` changes the default for all tests; locally-set values will take precedence. Subtests do not inherit this option. See [`t.test()`](#ttestname-opts-cb).
 - opts.objectPrintDepth = 5. Configure max depth of expected / actual object printing. Environmental variable `NODE_TAPE_OBJECT_PRINT_DEPTH` can set the desired default depth for all tests; locally-set values will take precedence.

@@ -26,7 +26,9 @@ declare class Test extends EventEmitter {
 
 	// "private" properties
 	_cb: Test.TestCase | undefined;
+	_cancelDefaultTimeout: (() => void) | undefined;
 	_childEndedSync: boolean;
+	_defaultTimeout: number;
 	_implicitEnd: boolean;
 	_multilineStrings: boolean;
 	_objectPrintDepth: number | undefined;
