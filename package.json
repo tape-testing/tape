@@ -47,7 +47,7 @@
 		"string.prototype.trim": "^1.2.11"
 	},
 	"devDependencies": {
-		"@arethetypeswrong/cli": "^0.18.5",
+		"@arethetypeswrong/cli": "^0.18.6",
 		"@ljharb/eslint-config": "^22.2.5",
 		"@ljharb/tsconfig": "^0.3.2",
 		"@types/array.prototype.every": "^1.1.1",
@@ -78,7 +78,7 @@
 		"eclint": "^2.8.1",
 		"ecstatic": "^4.1.4",
 		"es-value-fixtures": "^1.7.1",
-		"eslint": "^10.15.0",
+		"eslint": "^10.17.0",
 		"falafel": "^2.2.5",
 		"jackspeak": "=2.1.1",
 		"jiti": "^0.0.0",
@@ -86,8 +86,8 @@
 		"npm-run-posix-or-windows": "^2.0.2",
 		"npmignore": "^0.3.6",
 		"nyc": "^10.3.2",
-		"safe-publish-latest": "^2.0.0",
-		"semver": "^6.3.1",
+		"safe-publish-latest": "^3.0.0",
+		"semver": "^6.3.2",
 		"tap": "^8.0.1",
 		"tap-parser": "^5.4.0",
 		"typescript": "next"
