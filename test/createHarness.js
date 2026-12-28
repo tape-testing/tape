@@ -106,11 +106,11 @@ tap.test('createHarness: replacing `console.log` after creating the harness does
 	});
 });
 
-tap.test('createHarness: a harness closed on the first tick does not run', function (tt) {
+tap.test('createHarness: a harness closed on the first tick does not run, and fails the process', function (tt) {
 	run(['closed.js'], function (code, stdout, stderr) {
-		tt.equal(code, 0);
+		tt.equal(code, 1);
 		tt.equal(stdout, '');
-		tt.equal(stderr, '');
+		tt.match(stderr, /^test never ran: example$/m);
 
 		tt.end();
 	});

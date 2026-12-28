@@ -81,3 +81,56 @@ tap.test('a late test that was run by hand is not reported', function (tt) {
 		tt.end();
 	});
 });
+
+tap.test('an explicit harness that never starts, since `tape.run()` is not called, fails the process', function (tt) {
+	tt.plan(6);
+
+	run(['wait_without_run.js'], function (code, stdout, stderr) {
+		tt.equal(code, 1);
+		tt.equal(stdout, '');
+		tt.match(stderr, /^test never ran: unstarted$/m);
+	});
+
+	run(['wait_without_run.js', 'no-exit'], function (code, stdout, stderr) {
+		tt.equal(code, 0);
+		tt.equal(stdout, '');
+		tt.equal(stderr, '');
+	});
+});
+
+tap.test('an explicit harness that never starts, since the process exits first, fails the process', function (tt) {
+	run(['process_exit.js'], function (code, stdout, stderr) {
+		tt.equal(code, 1);
+		tt.equal(stdout, '');
+		tt.match(stderr, /^test never ran: unstarted$/m);
+
+		tt.end();
+	});
+});
+
+tap.test('an explicit harness that never starts is reported once, alongside the main harness', function (tt) {
+	tt.plan(6);
+
+	run(['closed_with_main.js'], function (code, stdout, stderr) {
+		tt.equal(code, 1);
+		tt.match(stdout, /^ok 1 main ran$/m);
+		tt.equal(stderr.split('test never ran: unstarted').length, 2);
+	});
+
+	run(['closed_with_main.js', 'main-first'], function (code, stdout, stderr) {
+		tt.equal(code, 1);
+		tt.match(stdout, /^ok 1 main ran$/m);
+		tt.equal(stderr.split('test never ran: unstarted').length, 2);
+	});
+});
+
+tap.test('an explicit harness with its own stream does not stop other `exit` listeners', function (tt) {
+	run(['own_stream.js'], function (code, stdout, stderr) {
+		tt.equal(code, 0);
+		tt.match(stdout, /^ok 1 own stream ran$/m);
+		tt.match(stdout, /^exit listener ran$/m);
+		tt.equal(stderr, '');
+
+		tt.end();
+	});
+});

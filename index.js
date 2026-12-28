@@ -9,6 +9,7 @@ var Test = require('./lib/test');
 var Results = require('./lib/results');
 var countPendingWork = require('./lib/pending_work');
 var reportUnrun = require('./lib/report_unrun');
+var exits = require('./lib/exits');
 
 var $indexOf = callBound('Array.prototype.indexOf');
 
@@ -186,10 +187,6 @@ function createSilentHarness(conf_) {
 	return test;
 }
 
-// harnesses that set the exit code, and have not finished exiting yet; the last one to finish exits the process
-var exiting = 0;
-var exitCode = 0;
-
 /** @type {(harness: Harness, config: Omit<HarnessConfig, 'autoclose' | 'noOnly'>, shouldWait?: boolean) => Harness} */
 function runHarness(harness, config, shouldWait) {
 	var objectMode = config.objectMode;
@@ -332,7 +329,7 @@ function runHarness(harness, config, shouldWait) {
 		process.nextTick(checkForStall);
 	});
 
-	exiting += 1;
+	exits.manage();
 	process.on('exit', /** @param {number | undefined} code */ function (code) {
 		// let the process exit cleanly.
 		if (typeof code === 'number' && code !== 0) {
@@ -347,7 +344,10 @@ function runHarness(harness, config, shouldWait) {
 					t._exit();
 				}
 			}
-		} else if (reportUnrun(harness._results)) {
+		} else if (reportUnrun(
+			harness._results,
+			'The harness had already finished, or was closed. To add tests asynchronously, call `tape.wait()` first, and `tape.run()` after adding them all.'
+		)) {
 			harness._exitCode = 1;
 		}
 		// it may be closed already, eg by a call to `harness.close()`
@@ -355,12 +355,7 @@ function runHarness(harness, config, shouldWait) {
 			harness.close();
 		}
 
-		exitCode = exitCode || harness._exitCode;
-		exiting -= 1;
-		if (exiting > 0) { return; }
-
-		process.removeAllListeners('exit'); // necessary for node v0.6
-		process.exit(code || exitCode); // eslint-disable-line no-process-exit
+		exits.finish(harness._exitCode);
 	});
 
 	return harness;
@@ -396,6 +391,9 @@ function createHarness(conf_) {
 		runHarness(harness, config);
 	}
 	results.once('_push', function () {
+		if (config.exit !== false && canEmitExit && canExit) {
+			exits.watch(results);
+		}
 		// callers have the first tick to attach their own stream; without `setImmediate`, theirs may be queued after this one
 		nextTick(function () { nextTick(start); });
 	});
