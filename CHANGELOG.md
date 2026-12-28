@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v5.12.0](https://github.com/tape-testing/tape/compare/v5.11.0...v5.12.0) - 2026-12-28
+
+### Fixed
+
+- [New] add `NODE_TAPE_TIMEOUT` env var, a default timeout for all tests [`#617`](https://github.com/tape-testing/tape/issues/617)
+- [Fix] Run explicit harnesses without a custom output stream [`#425`](https://github.com/tape-testing/tape/issues/425)
+
+### Commits
+
+- [Fix] do not end a test with subtests before the promise it returned settles [`cfa93ed`](https://github.com/tape-testing/tape/commit/cfa93ed301a88ec31142a5c42bd7e82330a72122)
+- [New] add `implicitEnd` option, and `NODE_TAPE_IMPLICIT_END` env var [`c9a9856`](https://github.com/tape-testing/tape/commit/c9a9856a66bbb604571ed6da461006ff71dce12e)
+- [Fix] fail when a subtest never ran because its parent had already ended [`9edf797`](https://github.com/tape-testing/tape/commit/9edf7975e2faabb7ee16290fac5a534117cb2822)
+- [Fix] fail when an explicit harness has tests, but never starts [`81fc4e5`](https://github.com/tape-testing/tape/commit/81fc4e55aac3d74a08136619b5697160cc44d32a)
+- [Fix] fail when a test never ran because it was added after the harness finished [`e17cd3f`](https://github.com/tape-testing/tape/commit/e17cd3f556b8d4eb3120d31605e4671a0397ab46)
+- [actions] update workflow files to match ljharb/actions’ templates [`b8cdcdd`](https://github.com/tape-testing/tape/commit/b8cdcddbe2303a0a0c7a1334d21d62d630ed06b7)
+- [Fix] `timeoutAfter`: end a test that is only waiting for a subtest [`e395d08`](https://github.com/tape-testing/tape/commit/e395d088aa181121474ecd2eadf2cec470893934)
+- [Refactor] move `countPendingWork` to its own file [`7e496c2`](https://github.com/tape-testing/tape/commit/7e496c2f45b90bf1ce5bdb55b5ef25b2b44e12ae)
+- [Fix] do not crash on exit when the harness is already closed [`8033e1d`](https://github.com/tape-testing/tape/commit/8033e1db75c778794883589b1a6319f7c7d32190)
+- [Tests] wait for all of a child process’ output, not only its exit [`c1b0e30`](https://github.com/tape-testing/tape/commit/c1b0e303f1a789e960bb524d5d2de011ecf44d5b)
+- [Tests] `implicitEnd`, `timeoutAfter`: avoid timing races on slow machines [`08597ad`](https://github.com/tape-testing/tape/commit/08597ad9279e6e9d44ff5f52bb60a7b2abfad222)
+- [readme] update badges; use conventional readme name [`06321da`](https://github.com/tape-testing/tape/commit/06321da707872ba4d62229e4b4d55358f66f60fa)
+- [Tests] `createHarness`: check its name and length [`6e02f24`](https://github.com/tape-testing/tape/commit/6e02f2484b229115adc44a4c62cb1df46a873a3a)
+- [Dev Deps] update `@arethetypeswrong/cli`, `eslint`, `safe-publish-latest`, `semver` [`918e3dd`](https://github.com/tape-testing/tape/commit/918e3ddc1e25f3af3618367d3523323cf08b3b80)
+- [Tests] `exit`: treat node prereleases as having `beforeExit` [`8f639e6`](https://github.com/tape-testing/tape/commit/8f639e69fec67208585a66f550f32509f953055d)
+- [meta] ignore glob false positive [`cefc0bb`](https://github.com/tape-testing/tape/commit/cefc0bbf041142d64313cab9a51bc98776c39b39)
+
 ## [v5.11.0](https://github.com/tape-testing/tape/compare/v5.10.3...v5.11.0) - 2026-11-18
 
 ### Fixed
