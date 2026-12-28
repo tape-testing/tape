@@ -33,6 +33,7 @@ declare class Test extends EventEmitter {
 	_plan: number | undefined;
 	_planError: boolean | undefined;
 	_progeny: Test[];
+	_promiseState: 'pending' | 'settled' | undefined;
 	_runningChild: boolean;
 	_skip: boolean | string | undefined;
 	_stalled: boolean;
@@ -41,6 +42,7 @@ declare class Test extends EventEmitter {
 	_timeout: number | undefined;
 	_ignoreSyncTimeout?: boolean;
 	_todo: boolean | string | undefined;
+	_unendedChildren: number;
 
 	captureFn<X extends Test.Callback>(
 		this: void | Test,

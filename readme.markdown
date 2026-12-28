@@ -432,7 +432,12 @@ Please note that the second parameter, `expected`, cannot be of type `string`. I
 
 ## t.test(name, [opts], cb)
 
-Create a subtest with a new test handle `st` from `cb(st)` inside the current test `t`. `cb(st)` will only fire when `t` finishes. Additional tests queued up after `t` will not be run until all subtests finish.
+Create a subtest with a new test handle `st` from `cb(st)` inside the current test `t`.
+`cb(st)` will only fire when `t` finishes.
+Additional tests queued up after `t` will not be run until all subtests finish.
+
+If `t`'s callback returns a Promise, and `t` has no plan and does not call `t.end()`, `cb(st)` may fire before that Promise settles, so that `t` can wait for the subtest.
+`t` ends once the Promise has settled, and all of its subtests have finished.
 
 You may pass the same options that [`test()`](#testname-opts-cb) accepts.
 
@@ -697,7 +702,7 @@ ok 3 first test
 
 because `second` and `third` assume `first` has ended before it actually does.
 
-Use `t.plan()` instead to let other tests know they should wait:
+Use `t.plan()`, or return a Promise (for example, by using an `async function`), instead to let other tests know they should wait:
 
 ```diff
 var test = require('tape');
