@@ -228,6 +228,17 @@ A matching test that is itself skipped, eg with `test.skip`, counts as a match.
 Alternatively, the environment variable `NODE_TAPE_FILTER` can be set to the string, which also works when running a test file directly with `node`; the command-line flag takes precedence.
 Any `tape` tests in child processes that your tests spawn, or in other harnesses that they create, are filtered too; for child processes, remove this variable from their environment to avoid that.
 
+## --tap-version
+
+The version of TAP to output: `13`, which is the default, or `14`, which indents subtests; see [TAP version 14](#tap-version-14).
+
+```sh
+tape --tap-version=14 'test/**/*.js'
+```
+
+Alternatively, the environment variable `NODE_TAPE_TAP_VERSION` can be set to the version, which also works when running a test file directly with `node`; the command-line flag takes precedence.
+Any `tape` tests in child processes that your tests spawn use this version too, unless you remove this variable from their environment.
+
 # methods
 
 The assertion methods in `tape` are heavily influenced or copied from the methods in [node-tap](https://github.com/isaacs/node-tap).
@@ -637,6 +648,38 @@ ok 4 (unnamed assert)
 # pass  3
 # fail  1
 ```
+
+### TAP version 14
+
+By default, the output is [TAP version 13](https://testanything.org/tap-version-13-specification.html), in which subtests are not distinguishable from their parents.
+Pass [`--tap-version=14`](#--tap-version), or set the environment variable `NODE_TAPE_TAP_VERSION` to `14`, to get [TAP version 14](https://testanything.org/tap-version-14-specification.html) instead; use `13` to keep the current output even if the default changes.
+Any other version is an error.
+
+In version 14, every test is a "subtest": its assertions are indented, numbered from 1, and followed by a plan, and by a line in its parent with its overall result.
+For example, a test named "math", with an assertion and a subtest named "addition", outputs this:
+
+```
+TAP version 14
+# Subtest: math
+    ok 1 - numbers exist
+    # Subtest: addition
+        ok 1 - adds
+        1..1
+    ok 2 - addition
+    1..2
+ok 1 - math
+
+1..1
+# tests 2
+# pass  2
+
+# ok
+```
+
+The plan at the end counts top-level tests, but the summary after it still counts assertions.
+If tests overlap (for example, a parent makes an assertion while its subtest is running), what happens outside of the running subtest is only printed once that subtest ends.
+Make sure that any [reporter](#pretty-reporters) you use supports version 14.
+The version does not affect object streams.
 
 ### object stream reporter
 

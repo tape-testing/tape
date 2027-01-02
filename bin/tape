@@ -8,7 +8,7 @@ var objectKeys = require('object-keys');
 
 var opts = parseOpts(process.argv.slice(2), {
 	alias: { r: 'require', i: 'ignore' },
-	string: ['require', 'import', 'ignore', 'ignore-pattern', 'filter'],
+	string: ['require', 'import', 'ignore', 'ignore-pattern', 'filter', 'tap-version'],
 	boolean: ['only', 'strict'],
 	default: { r: [], import: [], i: null, 'ignore-pattern': null, only: null, strict: false }
 });
@@ -28,6 +28,15 @@ if (typeof opts.filter !== 'undefined') {
 		process.exit(2);
 	}
 	process.env.NODE_TAPE_FILTER = opts.filter;
+}
+
+var tapVersion = opts['tap-version'];
+if (typeof tapVersion !== 'undefined') {
+	if (tapVersion !== '13' && tapVersion !== '14') {
+		console.error('`--tap-version` must be `13` or `14`, and can only be passed once');
+		process.exit(2);
+	}
+	process.env.NODE_TAPE_TAP_VERSION = tapVersion;
 }
 
 var cwd = process.cwd();

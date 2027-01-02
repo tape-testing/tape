@@ -29,6 +29,8 @@ declare class Test extends EventEmitter {
 	_cancelDefaultTimeout: (() => void) | undefined;
 	_childEndedSync: boolean;
 	_defaultTimeout: number;
+	/** report a timeout, or an unmet plan, before the `end` event, instead of during or after it */
+	_failBeforeEnd: boolean;
 	_implicitEnd: boolean;
 	_multilineStrings: boolean;
 	_objectPrintDepth: number | undefined;

@@ -332,7 +332,7 @@ function runHarness(harness, config, shouldWait) {
 		process.nextTick(checkForStall);
 	});
 
-	exits.manage();
+	exits.manage(harness._results);
 	process.on('exit', /** @param {number | undefined} code */ function (code) {
 		// let the process exit cleanly.
 		if (typeof code === 'number' && code !== 0) {

@@ -1,7 +1,7 @@
 import type Results from './results';
 
 /** a harness will call `finish` when the process exits */
-export function manage(): void;
+export function manage(results: Results): void;
 
 /** a managed harness is done exiting, with this exit code */
 export function finish(code: number): void;
