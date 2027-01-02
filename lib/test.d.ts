@@ -217,7 +217,7 @@ declare class Test extends EventEmitter {
 			};
 		},
 	): void;
-	_end(this: Test, err?: unknown): void;
+	_end(this: Test): void;
 	_exit(this: Test): void;
 	_pendingAsserts(this: Test): number;
 }
