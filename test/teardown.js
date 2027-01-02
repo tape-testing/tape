@@ -319,3 +319,55 @@ tap.test('teardown only runs once', { skip: typeof Promise !== 'function', timeo
 		return Promise.resolve();
 	});
 });
+
+tap.test('a rejected teardown fails the test and does not stop the next teardown', { skip: typeof Promise !== 'function', timeout: 1e3 }, function (tt) {
+	tt.plan(1);
+
+	var test = tape.createHarness();
+	test.createStream().pipe(concat({ encoding: 'string' }, function (body) {
+		// promise stack frames vary across node versions
+		var withoutStacks = String(body).replace(/^ {4}stack: \|-\n(?: {6}.*\n)+/gm, '');
+		tt.same(withoutStacks.split('\n'), [
+			'TAP version 13',
+			'# rejected teardown',
+			'ok 1 should be truthy',
+			'not ok 2 Error: teardown error!',
+			'  ---',
+			'    operator: fail',
+			'  ...',
+			'not ok 3 plan != count',
+			'  ---',
+			'    operator: fail',
+			'    expected: 1',
+			'    actual:   2',
+			'  ...',
+			'# teardown runs after rejected teardown',
+			'# after rejected teardown',
+			'ok 4 should be truthy',
+			'',
+			'1..4',
+			'# tests 4',
+			'# pass  2',
+			'# fail  2',
+			''
+		]);
+	}));
+
+	test('rejected teardown', function (t) {
+		t.plan(1);
+
+		t.ok('rejected teardown test');
+
+		t.teardown(function () {
+			return Promise.reject(new Error('teardown error!'));
+		});
+		t.teardown(function () {
+			t.comment('teardown runs after rejected teardown');
+		});
+	});
+
+	test('after rejected teardown', function (t) {
+		t.plan(1);
+		t.ok('after!');
+	});
+});
